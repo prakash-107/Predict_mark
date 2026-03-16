@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History – FutureScore{% endblock %}
+
+{% block content %}
+
+<section class="fade-in py-5">
+    <div class="container">
+        <h2 class="display-5 fw-bold text-center mb-5">Your Recent Predictions</h2>
+
+        {% if predictions and predictions|length > 0 %}
+            <!-- Chart (only shown if we have at least 2 predictions) -->
+            {% if chart_data and chart_data|length >= 2 %}
+            <div class="glass-card p-4 mb-5 shadow">
+                <h5 class="text-center mb-4 fw-semibold">Score Trend Over Time</h5>
+                <div style="position: relative; height: 220px; width: 100%;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-light text-center mb-5 py-4">
+                <i class="fas fa-chart-line me-2 text-muted"></i>
+                Make at least 2 predictions to see the trend chart.
+            </div>
+            {% endif %}
+
+            <!-- Prediction cards -->
+            <div class="row g-4">
+                {% for p in predictions %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 text-center transition-all hover-lift">
+                        <small class="text-muted d-block mb-2">
+                            {{ p['timestamp'] or '—' }}
+                        </small>
+                        <h5 class="fw-bold mb-3">
+                            Maths: <span class="text-success">{{ p['predicted_maths'] }}</span>
+                        </h5>
+                        <div class="d-flex justify-content-around align-items-center small">
+                            <div>
+                                <small class="text-muted">Age</small><br>
+                                <strong>{{ p['age'] }}</strong>
+                            </div>
+                            <div>
+                                <small class="text-muted">Physics</small><br>
+                                <strong>{{ p['physics'] }}</strong>
+                            </div>
+                            <div>
+                                <small class="text-muted">English</small><br>
+                                <strong>{{ p['english'] }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty state -->
+            <div class="text-center py-5 my-5">
+                <i class="fas fa-inbox fs-1 text-muted mb-4 d-block"></i>
+                <p class="lead mb-4">No predictions yet. Start exploring!</p>
+                <a href="/" class="btn btn-primary btn-lg px-5">
+                    Predict Now
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ──────────────────────────────────────────────
+// Safe Chart Initialization – prevents freezes
+// ──────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('trendChart');
+    if (!canvas) {
+        console.log("No trend chart canvas found – skipping chart");
+        return;
+    }
+
+    let chartData;
+    try {
+        chartData = {{ chart_data | tojson | safe }};
+    } catch (err) {
+        console.error("Error parsing chart_data:", err);
+        return;
+    }
+
+    if (!chartData || !Array.isArray(chartData) || chartData.length < 2) {
+        console.log("Not enough data for chart (need ≥2 points)");
+        return;
+    }
+
+    try {
+        const ctx = canvas.getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartData.map(item => item.timestamp || '—'),
+                datasets: [{
+                    label: 'Predicted Maths Score',
+                    data: chartData.map(item => item.predicted_maths || 0),
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139,92,246,0.12)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    pointBackgroundColor: '#8b5cf6',
+                    pointBorderColor: '#ffffff',
+                    pointHoverRadius: 9,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(255,255,255,0.06)' },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(20,20,50,0.92)',
+                        titleColor: '#fff',
+                        bodyColor: '#e0e7ff',
+                        borderColor: '#8b5cf6',
+                        borderWidth: 1
+                    }
+                },
+                animation: {
+                    duration: 1200,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        console.log("Chart rendered successfully");
+    } catch (err) {
+        console.error("Chart creation failed:", err);
+    }
+});
+</script>
+{% endblock %}

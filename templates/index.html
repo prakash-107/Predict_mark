@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}FutureScore – Predict Your Maths Score{% endblock %}
+
+{% block content %}
+
+<section class="text-center py-5 fade-in">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4"
+             style="background: linear-gradient(90deg, #c084fc, #a78bfa, #60a5fa);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;">
+            Unlock Your Maths Potential
+        </h1>
+
+        <p class="lead fs-4 mb-5 text-muted">
+            AI-powered prediction based on Age, Physics & English marks
+        </p>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-xl-5">
+                <div class="glass-card p-5 shadow-lg">
+                    <form id="predictForm" action="/predict" method="post" novalidate autocomplete="off">
+                        <!-- Age -->
+                        <div class="mb-4 position-relative">
+                            <label for="ageInput" class="form-label fw-bold">Age</label>
+                            <input id="ageInput"
+                                   type="number" name="age"
+                                   class="form-control form-control-lg input-with-icon"
+                                   min="12" max="25" required
+                                   placeholder="e.g. 17"
+                                   aria-describedby="ageFeedback">
+                            <div class="invalid-feedback" id="ageFeedback">
+                                Please enter age between 12 and 25
+                            </div>
+                            <div class="valid-feedback">
+                                <i class="fas fa-check-circle"></i> Looks good
+                            </div>
+                        </div>
+
+                        <!-- Physics -->
+                        <div class="mb-4 position-relative">
+                            <label for="physicsInput" class="form-label fw-bold">Physics Marks</label>
+                            <input id="physicsInput"
+                                   type="number" name="physics"
+                                   class="form-control form-control-lg input-with-icon"
+                                   min="0" max="100" step="1" required
+                                   placeholder="e.g. 88"
+                                   aria-describedby="physicsFeedback">
+                            <div class="invalid-feedback" id="physicsFeedback">
+                                Marks must be between 0 and 100
+                            </div>
+                            <div class="valid-feedback">
+                                <i class="fas fa-check-circle"></i> Valid
+                            </div>
+                        </div>
+
+                        <!-- English -->
+                        <div class="mb-4 position-relative">
+                            <label for="englishInput" class="form-label fw-bold">English Marks</label>
+                            <input id="englishInput"
+                                   type="number" name="english"
+                                   class="form-control form-control-lg input-with-icon"
+                                   min="0" max="100" step="1" required
+                                   placeholder="e.g. 82"
+                                   aria-describedby="englishFeedback">
+                            <div class="invalid-feedback" id="englishFeedback">
+                                Marks must be between 0 and 100
+                            </div>
+                            <div class="valid-feedback">
+                                <i class="fas fa-check-circle"></i> Valid
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <button id="submitBtn"
+                                type="submit"
+                                class="btn btn-primary btn-lg w-100 py-3 fw-bold position-relative overflow-hidden"
+                                aria-label="Submit prediction form"
+                                data-loading-text='<i class="fas fa-spinner fa-spin me-2"></i> Predicting...'>
+                            Predict Now <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}  <!-- ← This closes block content -->
+
+{% block extra_js %}
+<script>
+// Form handling – validation + loading + real-time feedback
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('predictForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (!form || !submitBtn) {
+        console.error('Form or submit button not found');
+        return;
+    }
+
+    const originalBtnHTML = submitBtn.innerHTML;
+
+    form.addEventListener('submit', (e) => {
+        const isValid = form.checkValidity();
+
+        if (!isValid) {
+            e.preventDefault();
+            e.stopPropagation();
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = submitBtn.dataset.loadingText;
+        }
+
+        form.classList.add('was-validated');
+    });
+
+    window.addEventListener('pageshow', () => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+    });
+
+    form.querySelectorAll('input[type="number"]').forEach(input => {
+        input.addEventListener('input', () => {
+            const val = input.value.trim();
+            if (val === '') {
+                input.classList.remove('is-valid', 'is-invalid');
+                return;
+            }
+
+            const num = Number(val);
+            const min = Number(input.min);
+            const max = Number(input.max);
+
+            if (!isNaN(num) && num >= min && num <= max) {
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+            } else {
+                input.classList.remove('is-valid');
+                input.classList.add('is-invalid');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}  <!-- ← This closes block extra_js -->
+
+{% block extra_css %}
+<style>
+    /* Input with icons */
+    .input-with-icon {
+        padding-right: 2.5rem !important;
+    }
+
+    .input-with-icon.is-valid {
+        border-color: #22c55e;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2322c55e' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right calc(0.375em + 0.1875rem) center;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+
+    .input-with-icon.is-invalid {
+        border-color: #ef4444;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23ef4444'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23ef4444' stroke='none'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right calc(0.375em + 0.1875rem) center;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+
+    .valid-feedback {
+        display: none;
+        color: #22c55e;
+        font-size: 0.875rem;
+    }
+
+    .is-valid ~ .valid-feedback {
+        display: block;
+    }
+
+    /* Button hover effect */
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(139,92,246,0.35);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}  <!-- ← This closes block extra_css -->

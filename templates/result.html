@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Your Maths Score Prediction – FutureScore{% endblock %}
+
+{% block content %}
+
+<section class="min-vh-100 d-flex align-items-center">
+    <div class="container text-center fade-in">
+        <div class="glass-card p-5 mx-auto" style="max-width: 720px;">
+            <h1 class="display-4 fw-bold mb-5">Your Predicted Maths Score</h1>
+
+            <!-- Score Ring -->
+            <div class="score-ring" style="--progress: {{ predicted_maths }}%;">
+                <div class="score-text" id="countup">{{ predicted_maths }}</div>
+            </div>
+
+            <!-- Motivational Message -->
+            <p class="fs-3 fw-bold mb-5">
+                {% if predicted_maths >= 90 %}Genius Level! You're unstoppable! 🌟{% elif predicted_maths >= 80 %}Outstanding — truly impressive! 🔥{% elif predicted_maths >= 70 %}Excellent work — solid foundation! 💪{% elif predicted_maths >= 60 %}Good job — keep the momentum! 🚀{% else %}Great effort — you've got huge potential ahead! 🌱{% endif %}
+            </p>
+
+            <!-- Input Breakdown -->
+            <div class="row g-4 justify-content-center mb-5">
+                <div class="col-4">
+                    <div class="p-4 rounded-4" style="background: rgba(139,92,246,0.12);">
+                        <small class="text-muted">Age</small>
+                        <p class="fs-2 fw-bold">{{ age }}</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-4 rounded-4" style="background: rgba(34,197,94,0.12);">
+                        <small class="text-muted">Physics</small>
+                        <p class="fs-2 fw-bold">{{ physics }}</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-4 rounded-4" style="background: rgba(59,130,246,0.12);">
+                        <small class="text-muted">English</small>
+                        <p class="fs-2 fw-bold">{{ english }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+                <a href="/" class="btn btn-primary btn-lg px-5 py-3">
+                    <i class="fas fa-redo me-2"></i>Predict Again
+                </a>
+                <a href="/history" class="btn btn-outline-light btn-lg px-5 py-3">
+                    <i class="fas fa-history me-2"></i>View History
+                </a>
+            </div>
+
+            <!-- AI Tutor Chat Link -->
+            <div class="text-center">
+                <a href="/chat" class="btn btn-outline-primary btn-lg px-5 py-3 mt-2">
+                    <i class="fas fa-robot me-2"></i> Chat with AI Tutor for more help
+                </a>
+                <p class="text-muted mt-2 small">
+                    Ask specific doubts, get study plans, or more tips to improve your score!
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% block extra_js %}
+<script>
+// Count-up animation
+const countUp = new countUp.CountUp('countup', {{ predicted_maths }}, {
+    duration: 2.8,
+    decimalPlaces: 2,
+    useEasing: true
+});
+if (!countUp.error) countUp.start();
+
+// Confetti on good score
+{% if predicted_maths >= 70 %}
+setTimeout(() => {
+    confetti({
+        particleCount: 160,
+        spread: 85,
+        origin: { y: 0.55 },
+        colors: ['#8b5cf6', '#a78bfa', '#60a5fa', '#22c55e', '#eab308']
+    });
+}, 1200);
+{% endif %}
+</script>
+{% endblock %}
+
+{% endblock %}
